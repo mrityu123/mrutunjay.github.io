@@ -1,4 +1,5 @@
 #include <opencv2/opencv.hpp>
+#include <image.h>
 #include <iostream>
 #include <vector>
 #include <algorithm>
@@ -6,8 +7,8 @@
 using namespace std;
 using namespace cv;
 
-
-void ApplyFilter(const Mat& input, const Mat& kernel, Mat& output)
+template<typename T>
+void ApplyFilter(const Image<T>& input, const Image<T>& kernel, Image<T>& output)
 {
     output = input.clone();
 
@@ -25,7 +26,7 @@ void ApplyFilter(const Mat& input, const Mat& kernel, Mat& output)
     {
         for (int n=0; n<kernelCol; ++n)
         {
-            coefSum += kernel.at<uchar>(m, n);
+            coefSum += kernel(m, n);
         }
     }
 
@@ -41,11 +42,11 @@ void ApplyFilter(const Mat& input, const Mat& kernel, Mat& output)
             {
                 for (int n=0; n<kernelCol; ++n)
                 {
-                    sum += kernel.at<uchar>(m, n) * input.at<uchar>(i-kCenterRow + m, j-kCenterCol + n);
+                    sum += kernel(m, n) * input(i-kCenterRow + m, j-kCenterCol + n);
                 }
             }
 
-            output.at<uchar>(i,j) = clamp(sum/coefSum, 0.0, 255.0);
+            output(i,j) = clamp(sum/coefSum, 0.0, 255.0);
         }
     }
 
@@ -65,8 +66,8 @@ int main(int argc, char** argv)
     string inputImg  = argv[1];
     string outputImg = argv[2];
 
-    Mat input = imread(inputImg, IMREAD_GRAYSCALE);
-    Mat output;
+    Image<uchar> input = imread(inputImg, IMREAD_GRAYSCALE);
+    Image<uchar> output;
 
     /*const uchar kdata[9] = {
     0, 1, 0,
@@ -75,7 +76,7 @@ int main(int argc, char** argv)
     };
     cv::Mat kernel = cv::Mat(3, 3, CV_8U, const_cast<uchar*>(kdata));
     */
-    cv::Mat kernel(cv::Matx<uchar, 3, 3>(
+    Image<uchar> kernel(cv::Matx<uchar, 3, 3>(
         1, 1, 1,
         1, 1, 1,
         1, 1, 1

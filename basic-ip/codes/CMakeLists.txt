@@ -16,7 +16,7 @@ target_link_libraries(basic-filtering
     ${OpenCV_LIBS}
 )
 
-target_include_directories(basic-filtering
-    PRIVATE
+target_include_directories(basic-filtering PRIVATE
     ${OpenCV_INCLUDE_DIRS}
+    ${CMAKE_CURRENT_SOURCE_DIR}
 )

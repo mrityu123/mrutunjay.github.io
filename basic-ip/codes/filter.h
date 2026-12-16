@@ -4,10 +4,10 @@
 #include <image.h>
 #include <type_traits>
 
-template<typename T1, typename T2>
-void Filter(const Image<T1>& input, const Image<T2>& kernel, Image<T1>& output)
+template<typename T1, typename T2, typename T3>
+void Filter(const Image<T1>& input, const Image<T2>& kernel, Image<T3>& output)
 {
-    output = input.clone();
+    output = Image<T3>(input.rows, input.cols);
 
     int imageRow   = input.rows;
     int imageCol   = input.cols;
@@ -48,11 +48,11 @@ void Filter(const Image<T1>& input, const Image<T2>& kernel, Image<T1>& output)
                         }
                     }
                 }
-                output(i, j) = cv::saturate_cast<T1>(std::round(sum / coefSum));
+                output(i, j) = cv::saturate_cast<T3>(std::round(sum / coefSum));
             }
             else // Multi-channel (cv::Vec3b, cv::Vec3f, etc.)
             {
-                constexpr int channels = T1::channels;
+                constexpr int channels = T3::channels;
                 double sum[channels] = {0.0};
 
                 for (int m = 0; m < kernelRow; ++m)
@@ -74,7 +74,7 @@ void Filter(const Image<T1>& input, const Image<T2>& kernel, Image<T1>& output)
 
                 for (int c = 0; c < channels; ++c)
                 {
-                    output(i, j)[c] = cv::saturate_cast<typename T1::value_type>(std::round(sum[c] / coefSum));
+                    output(i, j)[c] = cv::saturate_cast<typename T3::value_type>(std::round(sum[c] / coefSum));
                 }
             }
         }

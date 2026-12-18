@@ -48,7 +48,7 @@ void Filter(const Image<T1>& input, const Image<T2>& kernel, Image<T3>& output)
                         }
                     }
                 }
-                output(i, j) = cv::saturate_cast<T3>(std::round(sum / coefSum));
+                output(i, j) = cv::saturate_cast<T3>(sum / coefSum);
             }
             else // Multi-channel (cv::Vec3b, cv::Vec3f, etc.)
             {
@@ -74,7 +74,7 @@ void Filter(const Image<T1>& input, const Image<T2>& kernel, Image<T3>& output)
 
                 for (int c = 0; c < channels; ++c)
                 {
-                    output(i, j)[c] = cv::saturate_cast<typename T3::value_type>(std::round(sum[c] / coefSum));
+                    output(i, j)[c] = cv::saturate_cast<typename T3::value_type>(sum[c] / coefSum);
                 }
             }
         }

@@ -133,9 +133,9 @@ void LoGEdgeDetect(const Image<T1>& input, Image<T2>& output)
     output = Image<T2>(rows, cols, T2(0)); // Initialize edge map to 0 (non-edge)
 
     const float threshold  = 3.0f; // Minimum second-derivative jump to count as a real edge
-    for (int i = 0; i < rows; ++i)
+    for (int i = 1; i < rows-1; ++i)
     {
-        for (int j = 1; j < cols; ++j)
+        for (int j = 1; j < cols-1; ++j)
         {
             float center = log(i, j);
             bool isEdge = false;

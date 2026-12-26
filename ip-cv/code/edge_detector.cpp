@@ -2,6 +2,7 @@
 #include <opencv2/opencv.hpp>
 #include <filter.h>
 #include <iostream>
+#include <queue>
 
 // Algorithm (Prewitt edge detection):
 // - Convolve the input image with 3x3 horizontal (gx) and vertical (gy) Prewitt kernels.

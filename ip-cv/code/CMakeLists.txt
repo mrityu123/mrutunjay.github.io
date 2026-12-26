@@ -9,8 +9,9 @@ find_package(OpenCV REQUIRED)
 
 add_executable(basic-filtering basic_filtering.cpp)
 add_executable(edge-detect edge_detector.cpp)
+add_executable(hcd hcd.cpp)
 
-foreach(target basic-filtering edge-detect)
+foreach(target basic-filtering edge-detect hcd)
     target_link_libraries(${target} PRIVATE ${OpenCV_LIBS})
     target_include_directories(${target} PRIVATE
         ${OpenCV_INCLUDE_DIRS}

@@ -5,6 +5,18 @@
 #include <vector>
 using namespace std;
 
+/*
+ * Generates a 2D Gaussian kernel of size (kSize x kSize) centered at the origin.
+ *
+ * For each offset (x, y) in [-kRadius, kRadius], the unnormalized weight is:
+ *     w(x, y) = exp(-(x^2 + y^2) / (2 * sigma^2))
+ *
+ * - Smaller sigma concentrates weight near the center (lighter smoothing).
+ * - Larger sigma spreads weight outward (stronger smoothing).
+ *
+ * Note: This implementation writes raw exp() weights without dividing by their
+ * sum;
+ */
 Image<float> make_gaussian_kernel(int kSize, double sigma = 1.0)
 {
     int kRadius = kSize/2;
@@ -21,6 +33,40 @@ Image<float> make_gaussian_kernel(int kSize, double sigma = 1.0)
     return kernel;
 }
 
+/*
+ * Harris Corner Detector (HCD) Algorithm Overview:
+ *
+ * 1. Spatial Gradients (Ix, Iy):
+ *    Convolve the grayscale input image with horizontal and vertical 3x3 Prewitt
+ *    kernels to measure intensity changes across x and y.
+ *
+ * 2. Structure Tensor Products:
+ *    Compute the per-pixel products Ix^2, Iy^2, and Ix*Iy that form the
+ *    entries of the second-moment matrix M:
+ *        M = [ Ix^2   Ix*Iy ]
+ *            [ Ix*Iy  Iy^2  ]
+ *
+ * 3. Windowed Smoothing:
+ *    Apply a Gaussian filter (5x5 here, to each product so M
+ *    reflects local neighborhood statistics rather than noisy single-pixel
+ *    derivatives.
+ *
+ * 4. Harris Corner Response (R):
+ *    Evaluate R = det(M) - k * trace(M)^2 at every pixel, where
+ *    det(M) = A*C - B^2, trace(M) = A + C, and k is typically 0.04 - 0.06:
+ *      - R >> 0 : corner (both eigenvalues large)
+ *      - R << 0 : edge (one eigenvalue dominant)
+ *      - |R| ~ 0: flat region (both eigenvalues small)
+ *
+ * 5. Thresholding & Non-Maximum Suppression (NMS):
+ *    Keep pixels above a fraction of the raw maximum response (e.g., 0.01 * xmax)
+ *    that also equal a local 3x3 maximum (via cv::dilate), recording their
+ *    coordinates in cornerLoc so blobs collapse to single corner points.
+ *
+ * 6. Visualization Normalization:
+ *    Affine-scale a copy/output map to [0, 1] using min-max normalization so
+ *    floating-point responses can be displayed cleanly with cv::imshow.
+ */
 template<typename T1, typename T2>
 void HCD(const Image<T1>& input, Image<T2>& output, vector<pair<int, int>>& cornerLoc)
 {
